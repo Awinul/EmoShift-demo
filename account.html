@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmoShift — My Account</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .auth-wrapper { display:grid; place-items:center; min-height:80vh; }
+    .auth-card { width:100%; max-width:420px; background:var(--card); border:1px solid var(--border);
+      border-radius:18px; box-shadow:0 14px 30px rgba(0,0,0,.08); padding:24px; text-align:center; }
+    .auth-card h1 { margin-bottom:16px; background:linear-gradient(90deg,var(--brand),var(--brand2));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .auth-input { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+      margin-bottom:10px; font-size:14px; }
+    .auth-btn { width:100%; background:linear-gradient(135deg,var(--brand),var(--brand2)); border:none; color:#fff;
+      padding:10px; border-radius:10px; font-weight:700; cursor:pointer; margin-top:8px; }
+    .auth-note { font-size:12px; color:var(--muted); margin-top:8px; }
+    .error { color:#b91c1c; background:#fee2e2; border:1px solid #fecaca; padding:8px 10px; border-radius:10px; margin-bottom:10px; display:none; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="EmoShift logo" />
+      <span>EmoShift</span>
+    </a>
+    <nav>
+      <a href="index.html#analyzer">Analyze</a>
+      <a href="community.html">Community</a>
+      <a href="account.html" class="active">My Account</a>
+    </nav>
+  </header>
+
+  <main class="container auth-wrapper">
+    <div class="auth-card">
+      <h1>Sign in</h1>
+      <div id="err" class="error"></div>
+      <form id="loginForm" autocomplete="off">
+        <input id="email" type="email" class="auth-input" placeholder="Email" required value="awinulhoque@gmail.com" />
+        <input id="pass" type="password" class="auth-input" placeholder="Password" required />
+        <button class="auth-btn" type="submit">Log In</button>
+      </form>
+      <div class="auth-note">Use email <b>awinulhoque@gmail.com</b> and password <b>1234</b>.</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> EmoShift — Feelings that connect us.
+  </footer>
+
+  <!-- Inline auth (no external file needed) -->
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // --- simple local auth ---
+    const VALID_EMAIL = "awinulhoque@gmail.com";
+    const VALID_PASS  = "1234";
+    const LS_KEY = "emoshift_user";
+
+    function prettifyNameFromEmail(email) {
+      try {
+        const base = (email || "").split("@")[0].replace(/[._-]+/g, " ");
+        return base ? base[0].toUpperCase() + base.slice(1) : "User";
+      } catch { return "User"; }
+    }
+    function isLoggedIn(){ try { return !!JSON.parse(localStorage.getItem(LS_KEY)); } catch { return false; } }
+    function setUser(u){ localStorage.setItem(LS_KEY, JSON.stringify(u)); }
+
+    // Already logged in? Go to profile.
+    if (isLoggedIn()) { window.location.href = "profile.html"; }
+
+    document.getElementById("loginForm").addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const pass  = document.getElementById("pass").value;
+
+      if (email === VALID_EMAIL && pass === VALID_PASS) {
+        const user = {
+          email: VALID_EMAIL,
+          name: prettifyNameFromEmail(VALID_EMAIL),
+          bio: "", website: "", location: "", createdAt: Date.now()
+        };
+        setUser(user);
+        // redirect
+        window.location.href = "profile.html";
+      } else {
+        const err = document.getElementById("err");
+        err.textContent = "Invalid email or password.";
+        err.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

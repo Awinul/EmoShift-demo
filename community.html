@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmoShift — Community</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* -------- Page-specific flair (scoped) -------- */
+    .community-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 28px;
+      background:
+        radial-gradient(1200px 600px at -10% -10%, #e0f2fe 0%, transparent 60%),
+        radial-gradient(1200px 700px at 110% 120%, #ffe4e6 0%, transparent 60%),
+        linear-gradient(135deg, rgba(79,70,229,.14), rgba(6,182,212,.14));
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 20px 40px rgba(0,0,0,.08);
+      display: grid;
+      gap: 14px;
+    }
+    .community-hero .title {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .community-hero .title img { width: 40px; height: 40px; border-radius: 12px; }
+    .community-hero h1 { margin: 0; font-size: clamp(26px, 3.2vw, 40px); }
+    .community-hero .sub { margin: 0; color: var(--ink-sub) }
+    .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: .45rem .8rem; border-radius: 999px;
+      font-size: 12px; cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .pill:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+    .metrics {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 10px; margin-top: 6px;
+    }
+    .stat {
+      background: rgba(255,255,255,.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px;
+      display: grid; gap: 4px;
+    }
+    .stat .k { font-size: 20px; font-weight: 800; color: var(--brand) }
+    .stat .t { font-size: 12px; color: var(--muted) }
+
+    /* toolbar upgrades */
+    .community-header { margin-top: 18px }
+    .toolbar .input { min-width: 200px }
+    .toolbar .select { min-width: 150px }
+
+    /* badge pulse */
+    .badge { position: relative; }
+    .badge::after {
+      content: ""; position: absolute; inset: -2px;
+      border-radius: 999px; pointer-events: none;
+      box-shadow: 0 0 0 0 rgba(79,70,229, .25);
+      animation: pulse 2.2s ease infinite;
+    }
+    .badge[data-tag="Question"]::after { box-shadow: 0 0 0 0 rgba(8,145,178, .25); }
+    .badge[data-tag="Story"]::after { box-shadow: 0 0 0 0 rgba(236,72,153, .25); }
+    .badge[data-tag="Tip"]::after { box-shadow: 0 0 0 0 rgba(34,197,94, .25); }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(79,70,229,.25) }
+      70% { box-shadow: 0 0 0 10px rgba(79,70,229,0) }
+      100% { box-shadow: 0 0 0 0 rgba(79,70,229,0) }
+    }
+
+    /* floating action */
+    .fab {
+      position: fixed; right: 22px; bottom: 22px; z-index: 60;
+      border-radius: 999px; padding: 12px 16px;
+      background: linear-gradient(135deg, var(--brand), var(--brand3), var(--brand2));
+      color: #fff; border: none; font-weight: 800; cursor: pointer;
+      box-shadow: 0 14px 26px rgba(0,0,0,.18);
+    }
+    .fab:hover { opacity: .95; transform: translateY(-1px); }
+
+    /* small screens */
+    @media (max-width: 640px){
+      .metrics { grid-template-columns: 1fr 1fr }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="EmoShift logo" />
+      <span>EmoShift</span>
+    </a>
+    <nav>
+      <a href="index.html#analyzer">Analyze</a>
+      <a href="community.html" class="active">Community</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#privacy">Privacy</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Intro -->
+    <section class="community-hero">
+      <div class="title">
+        <img src="logo.png" alt="">
+        <h1>Community</h1>
+      </div>
+      <p class="sub">Share insights, ask questions, and swap tips about understanding emotional change.</p>
+
+      <div class="hero-pills">
+        <button class="pill" data-chip="Insight">#Insight</button>
+        <button class="pill" data-chip="Question">#Question</button>
+        <button class="pill" data-chip="Story">#Story</button>
+        <button class="pill" data-chip="Tip">#Tip</button>
+        <button class="pill" data-chip="all">All</button>
+      </div>
+
+      <div class="metrics">
+        <div class="stat">
+          <div class="k" id="statPosts">—</div>
+          <div class="t">Total posts</div>
+        </div>
+        <div class="stat">
+          <div class="k" id="statLikes">—</div>
+          <div class="t">Total likes</div>
+        </div>
+        <div class="stat">
+          <div class="k" id="statToday">—</div>
+          <div class="t">Today</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main card -->
+    <section class="card">
+      <div class="community-header">
+        <div>
+          <h2 style="margin:0">Latest Posts</h2>
+          <p class="muted" style="margin:.25rem 0 0">Filter, sort, and add your own short update.</p>
+        </div>
+        <div class="toolbar">
+          <input id="searchPosts" class="input" type="search" placeholder="Search posts…" aria-label="Search posts" />
+          <select id="sortPosts" class="input select" aria-label="Sort">
+            <option value="new">Newest</option>
+            <option value="top">Top (likes)</option>
+            <option value="old">Oldest</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <form id="shoutForm" class="composer" autocomplete="off">
+        <div class="composer-row">
+          <input id="handle" class="input" type="text" placeholder="@your_handle" aria-label="Handle" />
+          <select id="tag" class="input select" aria-label="Tag">
+            <option value="Insight">Insight</option>
+            <option value="Question">Question</option>
+            <option value="Story">Story</option>
+            <option value="Tip">Tip</option>
+          </select>
+        </div>
+        <div class="composer-row">
+          <textarea id="message" class="input" rows="2"
+            placeholder="Write something meaningful (max 180 chars)…"
+            aria-label="Message" maxlength="180"></textarea>
+        </div>
+        <div class="composer-actions">
+          <div class="counter"><span id="charLeft">180</span> left</div>
+          <div class="composer-buttons">
+            <button class="btn" type="submit">Post</button>
+            <button id="clearAll" class="btn btn-ghost" type="button" title="Clear all local posts">Clear (local)</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Empty state + posts -->
+      <div id="emptyState" class="empty-state hidden">
+        <img src="logo.png" alt="" />
+        <p>No posts yet. Be the first to share!</p>
+      </div>
+
+      <div id="communityGrid" class="posts-list"><!-- injected --></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> EmoShift — Feelings that connect us.
+  </footer>
+
+  <!-- Floating action to jump to composer -->
+  <button class="fab" id="fabNew">＋ New Post</button>
+
+  <script src="app.js"></script>
+  <script>
+    // Chip filters: set search to tag or clear
+    document.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-chip]');
+      if(!chip) return;
+      const v = chip.getAttribute('data-chip');
+      const search = document.getElementById('searchPosts');
+      if(!search) return;
+      search.value = (v === 'all') ? '' : v;
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    // Stats from localStorage (works with app.js data model)
+    function refreshStats(){
+      try{
+        const posts = JSON.parse(localStorage.getItem('emoshift_posts_v2')||'[]');
+        const likesMap = JSON.parse(localStorage.getItem('emoshift_likes_v2')||'{}');
+        const statPosts = document.getElementById('statPosts');
+        const statLikes = document.getElementById('statLikes');
+        const statToday = document.getElementById('statToday');
+
+        const totalLikes = posts.reduce((s,p)=> s + p.likes + (likesMap[p.id]?1:0), 0);
+        const startOfDay = new Date(); startOfDay.setHours(0,0,0,0);
+        const todayCount = posts.filter(p => p.ts >= startOfDay.getTime()).length;
+
+        if(statPosts) statPosts.textContent = posts.length || '0';
+        if(statLikes) statLikes.textContent = totalLikes || '0';
+        if(statToday) statToday.textContent = todayCount || '0';
+      }catch(e){/* noop */}
+    }
+    document.addEventListener('DOMContentLoaded', refreshStats);
+    // Recompute stats after any action — piggyback on storage events
+    window.addEventListener('storage', refreshStats);
+
+    // FAB scroll to composer
+    document.getElementById('fabNew')?.addEventListener('click', () => {
+      const msg = document.getElementById('message');
+      msg?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      msg?.focus();
+    });
+
+    // Also bump stats whenever posts render (app.js re-renders often)
+    const grid = document.getElementById('communityGrid');
+    if(grid){
+      const ob = new MutationObserver(refreshStats);
+      ob.observe(grid, { childList: true, subtree: false });
+    }
+  </script>
+</body>
+</html>

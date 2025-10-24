@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EmoShift — Profile</title>
+  <link rel="icon" href="logo.png"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    .profile-wrap { display:grid; gap:16px; grid-template-columns: 1fr; }
+    @media (min-width: 900px){ .profile-wrap{ grid-template-columns: 0.9fr 1.1fr; } }
+
+    .card-header { display:flex; align-items:center; justify-content:space-between; }
+    .avatar {
+      width:96px; height:96px; border-radius:24px; display:grid; place-items:center;
+      background:#fff; border:1px solid var(--border); font-weight:900; font-size:28px;
+      color:var(--brand); box-shadow:0 10px 24px rgba(0,0,0,.08);
+    }
+    .profile-main { display:flex; gap:16px; align-items:center; }
+    .profile-fields { display:grid; gap:8px; }
+    .profile-fields .row { display:grid; gap:8px; grid-template-columns: 120px 1fr; align-items:center; }
+    .profile-fields input, .profile-fields textarea {
+      width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; font-size:14px;
+      background:#fff;
+    }
+    .profile-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn-ghost { background:transparent; color:var(--brand); border:1px solid var(--border); padding:10px 12px; border-radius:10px; font-weight:700; cursor:pointer; }
+    .section-title { margin:0 0 6px; color:var(--ink-sub) }
+
+    .stat-grid { display:grid; gap:10px; grid-template-columns: repeat(3,1fr); }
+    .stat { background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px; text-align:center; }
+    .stat .k { font-size:22px; font-weight:800; color:var(--brand) }
+    .stat .t { font-size:12px; color:var(--muted) }
+
+    .activity { display:grid; gap:10px; }
+    .activity .item { border:1px solid var(--border); background:linear-gradient(135deg,#e0f2fe,#f3e8ff,#ffe4e6); border-radius:12px; padding:10px; }
+    .logout { margin-left:auto; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="EmoShift logo"/>
+      <span>EmoShift</span>
+    </a>
+    <nav>
+      <a href="index.html#analyzer">Analyze</a>
+      <a href="community.html">Community</a>
+      <a href="profile.html" class="active">Profile</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Profile card -->
+    <section class="card">
+      <div class="card-header">
+        <h2 style="margin:0">My Profile</h2>
+        <button id="logoutBtn" class="btn btn-ghost logout">Logout</button>
+      </div>
+
+      <div class="profile-main" style="margin-top:10px;">
+        <div class="avatar" id="avatar">U</div>
+
+        <div class="profile-fields" style="flex:1">
+          <div class="row">
+            <label class="label">Name</label>
+            <input id="name" type="text" placeholder="Your name"/>
+          </div>
+          <div class="row">
+            <label class="label">Email</label>
+            <input id="email" type="email" disabled/>
+          </div>
+          <div class="row">
+            <label class="label">Website</label>
+            <input id="website" type="url" placeholder="https://example.com"/>
+          </div>
+          <div class="row">
+            <label class="label">Location</label>
+            <input id="location" type="text" placeholder="City, Country"/>
+          </div>
+          <div class="row" style="grid-template-columns:120px 1fr">
+            <label class="label">Bio</label>
+            <textarea id="bio" rows="3" placeholder="Short bio..."></textarea>
+          </div>
+
+          <div class="profile-actions">
+            <button id="saveBtn" class="btn">Save Changes</button>
+            <a class="btn-ghost" href="community.html">Go to Community</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="card">
+      <h3 class="section-title">Your Stats</h3>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="k" id="sPosts">0</div>
+          <div class="t">Posts</div>
+        </div>
+        <div class="stat">
+          <div class="k" id="sLikes">0</div>
+          <div class="t">Likes (given + received)</div>
+        </div>
+        <div class="stat">
+          <div class="k" id="sMember">0d</div>
+          <div class="t">Member for</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent activity (local only) -->
+    <section class="card">
+      <h3 class="section-title">Recent Activity</h3>
+      <div class="activity" id="activity">
+        <!-- simple local snapshot from community posts -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> EmoShift — Feelings that connect us.
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    Auth.requireAuth("account.html");
+
+    const user = Auth.getUser();
+    const $ = (id) => document.getElementById(id);
+
+    // Populate fields
+    $("name").value = user?.name || "";
+    $("email").value = user?.email || "";
+    $("website").value = user?.website || "";
+    $("location").value = user?.location || "";
+    $("bio").value = user?.bio || "";
+    $("avatar").textContent = Auth.initialsFromName(user?.name, user?.email);
+
+    // Save
+    $("saveBtn").addEventListener("click", () => {
+      const updated = {
+        ...Auth.getUser(),
+        name: $("name").value.trim() || Auth.initialsFromName("", user.email),
+        website: $("website").value.trim(),
+        location: $("location").value.trim(),
+        bio: $("bio").value.trim()
+      };
+      Auth.setUser(updated);
+      $("avatar").textContent = Auth.initialsFromName(updated.name, updated.email);
+      alert("Profile updated.");
+    });
+
+    // Logout
+    $("logoutBtn").addEventListener("click", () => {
+      Auth.logout();
+      window.location.href = "account.html";
+    });
+
+    // Stats & activity from community (local only)
+    function loadCommunity() {
+      const posts = JSON.parse(localStorage.getItem("emoshift_posts_v2") || "[]");
+      const likes = JSON.parse(localStorage.getItem("emoshift_likes_v2") || "{}");
+
+      // Simple stats
+      $("sPosts").textContent = posts.length;
+      const totalLikes = posts.reduce((s,p)=> s + p.likes + (likes[p.id]?1:0), 0);
+      $("sLikes").textContent = totalLikes;
+
+      const days = Math.max(1, Math.floor((Date.now() - (user?.createdAt || Date.now())) / (1000*60*60*24)));
+      $("sMember").textContent = days + "d";
+
+      // Recent activity list (latest 5)
+      const act = $("activity");
+      act.innerHTML = "";
+      posts.sort((a,b)=> b.ts - a.ts).slice(0,5).forEach(p => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.textContent = `[${p.tag}] ${p.text}`;
+        act.appendChild(div);
+      });
+      if (posts.length === 0) {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.textContent = "No activity yet. Visit the Community to create your first post.";
+        act.appendChild(div);
+      }
+    }
+    loadCommunity();
+    window.addEventListener("storage", loadCommunity);
+  </script>
+</body>
+</html>

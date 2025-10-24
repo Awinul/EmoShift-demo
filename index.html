@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmoShift — Emotion Insight</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- NAV -->
+ <header class="nav">
+  <a class="brand" href="index.html">
+    <img src="logo.png" alt="EmoShift logo" />
+    <span>EmoShift</span>
+  </a>
+  <nav>
+    <a href="#analyzer">Analyze</a>
+    <a href="community.html">Community</a>
+    <a href="#about">About</a>
+    <a href="#privacy">Privacy</a>
+    <a href="account.html" class="highlight">Login / Registration</a>  <!-- new link -->
+  </nav>
+</header>
+
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero card hero-card">
+      <div class="hero-text">
+        <h1>Track how your <span class="accent">emotions</span> shift in chat.</h1>
+        <p>Paste your <b>old</b> and <b>recent</b> messages below to discover subtle behavior changes.</p>
+        <a class="btn" href="#analyzer">Start Analyzing</a>
+      </div>
+      <div class="hero-art">
+        <img src="logo.png" alt="Hero art" />
+      </div>
+    </section>
+
+    <!-- ANALYZER -->
+    <section id="analyzer" class="card">
+      <h2>Emotion Analyzer</h2>
+      <div class="grid">
+        <div class="panel">
+          <label class="label" for="oldText">Old messages</label>
+          <textarea id="oldText" placeholder="Paste older chat messages..."></textarea>
+        </div>
+        <div class="panel">
+          <label class="label" for="recentText">Recent messages</label>
+          <textarea id="recentText" placeholder="Paste recent chat messages..."></textarea>
+        </div>
+      </div>
+      <button id="analyzeBtn" class="btn">Analyze</button>
+
+      <div id="results" class="results hidden">
+        <div class="metric">
+          <div class="metric-label">Behavior Change</div>
+          <div class="metric-value"><span id="score">—</span>%</div>
+        </div>
+
+        <div class="bars">
+          <div class="bar">
+            <div class="bar-label">Sentiment Δ</div>
+            <div class="bar-track"><div id="sentBar" class="bar-fill"></div></div>
+            <div id="sentVal" class="bar-value">—</div>
+          </div>
+          <div class="bar">
+            <div class="bar-label">Anger Δ</div>
+            <div class="bar-track"><div id="angerBar" class="bar-fill"></div></div>
+            <div id="angerVal" class="bar-value">—</div>
+          </div>
+          <div class="bar">
+            <div class="bar-label">Length Δ</div>
+            <div class="bar-track"><div id="lenBar" class="bar-fill"></div></div>
+            <div id="lenVal" class="bar-value">—</div>
+          </div>
+        </div>
+
+        <div class="highlights">
+          <h3>Highlights</h3>
+          <ul id="highlightsList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="card">
+      <h2>About</h2>
+      <p>EmoShift helps you understand emotional changes in your written communication using simple keyword-based cues for positivity, anger, and length variation.</p>
+    </section>
+
+    <!-- PRIVACY -->
+    <section id="privacy" class="card">
+      <h2>Privacy</h2>
+      <ul>
+        <li>All processing happens locally in your browser.</li>
+        <li>No information is uploaded or stored anywhere.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> EmoShift — Understand how feelings change.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
